@@ -1,0 +1,1571 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>รายชื่อเรื้อรัง ระยะ 3 | ภาค 6 นครศรีธรรมราช</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- SheetJS สำหรับอ่านไฟล์ Excel (.xlsx, .xls) บนเครื่อง Local -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #eef9f2;
+      --bg-gradient: linear-gradient(135deg, #e8f8ef 0%, #f4fcf8 50%, #e1f5eb 100%);
+      --surface: #ffffff;
+      --surface-soft: #f5fcf8;
+      --border: #cde9d9;
+      --border-strong: #9ddbc0;
+      --ink: #0a2e1f;
+      --ink-secondary: #20523c;
+      --muted: #527a68;
+      --brand-dark: #055a3b;
+      --brand: #059669;
+      --brand-bright: #10b981;
+      --brand-vivid: #00d084;
+      --brand-light: #d1fae5;
+      --brand-subtle: #ecfdf5;
+      --cyan: #06b6d4;
+      --rose: #f43f5e;
+      --amber: #f59e0b;
+      --violet: #8b5cf6;
+      --shadow-sm: 0 2px 8px rgba(5, 90, 59, 0.06);
+      --shadow-md: 0 10px 28px rgba(5, 90, 59, 0.09), 0 2px 6px rgba(5, 90, 59, 0.04);
+      --shadow-lg: 0 20px 48px rgba(5, 90, 59, 0.14);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --font: 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      background-image: var(--bg-gradient);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* โครงสร้างหน้าจอหลัก */
+    .app {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* แถบด้านซ้าย (Sidebar) */
+    aside {
+      background: linear-gradient(160deg, #043f2a 0%, #056b47 45%, #0ca66f 100%);
+      color: #ffffff;
+      padding: 26px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      box-shadow: 4px 0 24px rgba(4, 63, 42, 0.14);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 20;
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #34d399, #10b981);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 700;
+      color: #043f2a;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+      flex-shrink: 0;
+    }
+
+    aside h1 {
+      font-size: 19px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+    }
+
+    aside .brand-sub {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.78);
+      margin: 2px 0 0;
+      font-weight: 400;
+    }
+
+    .filters {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin: 0 0 6px;
+      color: inherit;
+    }
+
+    aside label {
+      color: #e6fcf2;
+      letter-spacing: 0.01em;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font: inherit;
+      font-size: 13.5px;
+      color: var(--ink);
+      background: #ffffff;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    aside select {
+      border-color: rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.96);
+      color: #063d28;
+      font-weight: 500;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    input:hover, select:hover, textarea:hover {
+      border-color: var(--brand-bright);
+    }
+
+    button {
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 10px 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid #fde047;
+      outline-offset: 2px;
+    }
+
+    .side-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .side {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(8px);
+    }
+
+    .side:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.26);
+      border-color: rgba(255, 255, 255, 0.6);
+    }
+
+    .primary {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.32);
+    }
+
+    .primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      box-shadow: 0 6px 18px rgba(5, 150, 105, 0.42);
+    }
+
+    .soft {
+      background: var(--brand-light);
+      color: var(--brand-dark);
+      border: 1px solid #a7f3d0;
+    }
+
+    .soft:hover:not(:disabled) {
+      background: #a7f3d0;
+      color: #033a26;
+    }
+
+    .side-note {
+      margin-top: auto;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(0, 34, 21, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 12px;
+      line-height: 1.65;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    /* พื้นที่เนื้อหาหลัก */
+    main {
+      min-width: 0;
+      padding: 28px 32px 44px;
+      max-width: 1600px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .page-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .page-header::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #10b981, #00d084, #06b6d4);
+    }
+
+    .top h2 {
+      font-size: clamp(19px, 2vw, 25px);
+      font-weight: 700;
+      margin: 0;
+      color: var(--brand-dark);
+      letter-spacing: -0.01em;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 12.5px;
+      margin: 4px 0 0;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--brand-subtle);
+      border: 1.5px solid var(--border-strong);
+      color: var(--brand-dark);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* แถบสถานะ */
+    .status {
+      padding: 13px 18px;
+      border-radius: 12px;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      color: #065f46;
+      font-size: 13.5px;
+      font-weight: 500;
+      margin: 0 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .status:empty {
+      display: none;
+    }
+
+    .status.error {
+      background: #ffe4e6;
+      border-color: #fda4af;
+      color: #9f1239;
+    }
+
+    .status.loading {
+      background: #fef3c7;
+      border-color: #fde68a;
+      color: #92400e;
+    }
+
+    /* KPI Summary Cards */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin: 0 0 22px;
+    }
+
+    .card, .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card {
+      border-top: 4px solid var(--brand-bright);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .card:nth-child(1) { border-top-color: #10b981; }
+    .card:nth-child(2) { border-top-color: #06b6d4; }
+    .card:nth-child(3) { border-top-color: #f43f5e; }
+    .card:nth-child(4) { border-top-color: #f59e0b; }
+
+    .card small {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      display: block;
+    }
+
+    .card strong {
+      display: block;
+      font-size: clamp(28px, 2.6vw, 36px);
+      font-weight: 700;
+      margin-top: 10px;
+      color: var(--brand-dark);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .card:nth-child(2) strong { color: #0891b2; }
+    .card:nth-child(3) strong { color: #e11d48; }
+
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .donut {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #dfe9e3;
+      flex-shrink: 0;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .donut span {
+      background: #ffffff;
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 17px;
+      color: var(--brand-dark);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    /* ส่วนแสดงกราฟ */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .wide {
+      grid-column: 1 / -1;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e6f4ec;
+    }
+
+    .panel h3 {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--brand-dark);
+    }
+
+    /* แถบกราฟแท่งแบบ Horizontal */
+    .bar {
+      display: grid;
+      grid-template-columns: minmax(100px, 145px) 1fr 96px;
+      gap: 10px;
+      align-items: center;
+      margin: 12px 0;
+      font-size: 13px;
+    }
+
+    .bar > span:first-child {
+      font-weight: 500;
+      color: var(--ink-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .track {
+      height: 14px;
+      border-radius: 999px;
+      background: #e6f4ec;
+      overflow: hidden;
+      box-shadow: inset 0 1px 2px rgba(5, 90, 59, 0.08);
+    }
+
+    .fill {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, #059669);
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bar:nth-child(5n+2) .fill { background: linear-gradient(90deg, #06b6d4, #0891b2); }
+    .bar:nth-child(5n+3) .fill { background: linear-gradient(90deg, #f59e0b, #d97706); }
+    .bar:nth-child(5n+4) .fill { background: linear-gradient(90deg, #8b5cf6, #7c3aed); }
+    .bar:nth-child(5n+5) .fill { background: linear-gradient(90deg, #ec4899, #db2777); }
+    .bar[data-kind="ไม่ได้"] .fill { background: linear-gradient(90deg, #f43f5e, #e11d48); }
+    .bar[data-kind="ได้"] .fill { background: linear-gradient(90deg, #10b981, #059669); }
+
+    .measure {
+      text-align: right;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .measure small {
+      display: block;
+      font-weight: 400;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* ตารางข้อมูล */
+    .table-header {
+      margin-bottom: 14px;
+    }
+
+    .search-box {
+      max-width: 320px;
+      width: 100%;
+    }
+
+    .tablewrap {
+      overflow: auto;
+      max-height: 520px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #ffffff;
+    }
+
+    table {
+      border-collapse: separate;
+      border-spacing: 0;
+      min-width: 1550px;
+      width: 100%;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid #e6f2eb;
+      vertical-align: middle;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: #e3f7ec;
+      color: var(--brand-dark);
+      font-weight: 700;
+      white-space: nowrap;
+      z-index: 2;
+      border-bottom: 2px solid #b7e4cd;
+    }
+
+    tbody tr {
+      transition: background-color 0.12s ease;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #f8fdfb;
+    }
+
+    tbody tr:hover {
+      background: #e6f9f0;
+    }
+
+    /* ป๊อปอัปแก้ไขข้อมูล */
+    dialog {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      width: min(540px, 95vw);
+      box-shadow: var(--shadow-lg);
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    dialog::backdrop {
+      background: rgba(4, 47, 30, 0.62);
+      backdrop-filter: blur(4px);
+    }
+
+    dialog h3 {
+      margin: 0 0 16px;
+      font-size: 19px;
+      color: var(--brand-dark);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .fields label {
+      margin: 0;
+      color: var(--ink-secondary);
+    }
+
+    .fields label.full {
+      grid-column: 1 / -1;
+    }
+
+    .fields input[readonly] {
+      background: var(--surface-soft);
+      color: var(--muted);
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .dialogactions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* หน้าต่างเข้าสู่ระบบ (Login Gate): ใช้รหัสพนักงานในการดำเนินการ */
+    #gate {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(circle at top right, #10b981 0%, #057a52 45%, #033a27 100%);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    #gate[hidden], #app[hidden] {
+      display: none !important;
+    }
+
+    .login {
+      width: min(430px, 100%);
+      background: rgba(255, 255, 255, 0.98);
+      padding: 34px 30px;
+      border-radius: 24px;
+      box-shadow: 0 24px 68px rgba(0, 32, 20, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+    }
+
+    .login-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--brand-light);
+      color: var(--brand-dark);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .login h2 {
+      margin: 0;
+      font-size: 24px;
+      color: var(--brand-dark);
+    }
+
+    .login label {
+      margin-top: 18px;
+      color: var(--ink-secondary);
+    }
+
+    .login input {
+      margin-top: 6px;
+      font-size: 15px;
+      letter-spacing: 0.5px;
+    }
+
+    .login button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 12px 16px;
+      font-size: 14.5px;
+    }
+
+    .login-local-bar {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .loginError {
+      color: #be123c;
+      font-size: 13px;
+      font-weight: 500;
+      min-height: 20px;
+      margin: 10px 0 0;
+    }
+
+    .printmeta {
+      display: none;
+    }
+
+    /* Responsive */
+    @media (max-width: 1100px) {
+      .cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      main {
+        padding: 22px 20px 36px;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .app {
+        display: block;
+      }
+      aside {
+        position: static;
+        height: auto;
+        padding: 20px 18px;
+      }
+      .filters {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+      .side-actions {
+        flex-direction: row;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      main {
+        padding: 18px 14px 32px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .cards {
+        grid-template-columns: 1fr;
+      }
+      .filters, .fields {
+        grid-template-columns: 1fr;
+      }
+      .side-actions {
+        flex-direction: column;
+      }
+      .bar {
+        grid-template-columns: 88px 1fr 78px;
+        gap: 6px;
+      }
+      .page-header {
+        padding: 16px;
+      }
+      .search-box {
+        max-width: 100%;
+      }
+      .actions {
+        width: 100%;
+      }
+      .actions button {
+        flex: 1 1 auto;
+      }
+    }
+
+    /* One-Page Print (A4 Landscape) */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 10mm;
+      }
+      body {
+        background: #ffffff;
+      }
+      .app {
+        display: block;
+      }
+      aside, .actions, .tablepanel, .status, dialog {
+        display: none !important;
+      }
+      main {
+        padding: 0;
+        max-width: 100%;
+      }
+      .page-header {
+        box-shadow: none;
+        padding: 10px 0;
+        border: 0;
+        border-bottom: 2px solid #059669;
+        border-radius: 0;
+        margin-bottom: 12px;
+      }
+      .cards {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .card, .panel {
+        padding: 10px 12px;
+        box-shadow: none;
+        break-inside: avoid;
+      }
+      .bar {
+        margin: 5px 0;
+        font-size: 10.5px;
+      }
+      .printmeta {
+        display: block;
+        font-size: 11px;
+        color: #20523c;
+        margin-bottom: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- หน้าต่างเข้าสู่ระบบ (Login Gate): ใช้รหัสพนักงานในการดำเนินการ -->
+  <section id="gate">
+    <form id="loginForm" class="login">
+      <div class="login-badge">✦ ระบบรายงาน ภาค 6 นครศรีธรรมราช</div>
+      <h2>เข้าสู่ระบบ</h2>
+      <p class="muted">ระบุรหัสพนักงานเพื่อเข้าใช้งานและบันทึกผลการดำเนินงาน</p>
+      <label>รหัสพนักงาน
+        <input id="userId" required autocomplete="username" placeholder="ระบุรหัสพนักงาน เช่น 12345">
+      </label>
+      <button type="submit" class="primary">เข้าสู่ระบบ (ออนไลน์ API)</button>
+      <p id="loginError" class="loginError" role="alert"></p>
+      <div class="login-local-bar">
+        <button type="button" id="localModeBtn" class="soft">เข้าใช้งานโหมด Local Desktop (ออฟไลน์ / นำเข้าไฟล์)</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- หน้าจอ Dashboard หลัก -->
+  <div id="app" class="app" hidden>
+    <aside>
+      <div class="brand-header">
+        <div class="brand-icon">✦</div>
+        <div>
+          <h1>รายงานภาค 6</h1>
+          <p class="brand-sub">เขตนครศรีธรรมราช · ระยะ 3</p>
+        </div>
+      </div>
+
+      <div class="filters">
+        <label>ศูนย์จัดการหนี้ (AU)
+          <select id="center"></select>
+        </label>
+        <label>สาขา (B)
+          <select id="branch"></select>
+        </label>
+        <label>พนักงาน (AY)
+          <select id="employee"></select>
+        </label>
+      </div>
+
+      <div class="side-actions">
+        <button id="reset" type="button" class="side">ล้างตัวกรอง</button>
+        <button id="refresh" type="button" class="side">↻ รีเฟรชข้อมูล</button>
+        <button id="importCsvBtn" type="button" class="side">📂 นำเข้าไฟล์ Excel / CSV (Local)</button>
+        <input id="csvFileInput" type="file" accept=".csv,text/csv,.xlsx,.xls" hidden>
+      </div>
+
+      <div class="side-note">
+        AW แสดงวันที่ พ.ศ. และแก้ไขด้วยปฏิทิน · ยืนยันสิทธิ์ด้วยรหัสพนักงาน · Session 8 ชั่วโมง / ไม่ใช้งาน 30 นาที
+      </div>
+    </aside>
+
+    <main>
+      <header class="page-header">
+        <div class="top">
+          <div>
+            <h2>รายชื่อเรื้อรัง ระยะ 3 ที่รายงานภาค 6 ของเขตนครศรีธรรมราช</h2>
+            <p class="muted">Executive Dashboard · ผลดำเนินงานและกำหนดวันที่</p>
+          </div>
+          <div class="actions">
+            <span id="who" class="user-pill"></span>
+            <button id="logout" type="button" class="soft">ออกจากระบบ</button>
+            <button id="export" type="button" class="soft">ส่งออก CSV</button>
+            <button id="report" type="button" class="primary">รายงาน One Page</button>
+          </div>
+        </div>
+      </header>
+
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+      <div id="printmeta" class="printmeta"></div>
+
+      <!-- KPI Summary Cards -->
+      <section class="cards">
+        <div class="card">
+          <small>รายการทั้งหมด</small>
+          <strong id="total">0</strong>
+          <span class="muted">จำนวนรายการตามตัวกรอง</span>
+        </div>
+        <div class="card">
+          <small>ดำเนินการได้</small>
+          <strong id="yes">0</strong>
+          <span class="muted">สถานะดำเนินการสำเร็จ</span>
+        </div>
+        <div class="card">
+          <small>ดำเนินการไม่ได้</small>
+          <strong id="no">0</strong>
+          <span class="muted">ติดข้อจำกัด / รอติดตาม</span>
+        </div>
+        <div class="card">
+          <small>อัตราดำเนินการได้</small>
+          <div class="donut-wrap">
+            <div id="donut" class="donut"><span id="rate">0%</span></div>
+            <div class="muted">เขียว ได้<br>แดง ไม่ได้<br>เทา อื่น ๆ</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Charts Grid -->
+      <section class="grid">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>ผลดำเนินการ (AV)</h3>
+            <span class="muted">เขียว = ได้ · แดง = ไม่ได้</span>
+          </div>
+          <div id="avChart"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>กำหนดเสร็จภายใน (AW)</h3>
+            <span class="muted">สรุปตามเดือนและปี พ.ศ.</span>
+          </div>
+          <div id="awChart"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>สาเหตุที่ไม่ได้ (AX)</h3>
+            <span class="muted">สีแยกตามประเภท</span>
+          </div>
+          <div id="axChart"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>พนักงานรับผิดชอบ (AY)</h3>
+            <span class="muted">สีแยกตามพนักงาน</span>
+          </div>
+          <div id="ayChart"></div>
+        </div>
+
+        <!-- Detail Table -->
+        <div class="panel wide tablepanel">
+          <div class="top table-header">
+            <div>
+              <h3>รายการข้อมูล</h3>
+              <p class="muted">แสดงรายการตามเงื่อนไขการค้นหาและตัวกรอง (สูงสุด 500 รายการแรก)</p>
+            </div>
+            <input id="search" class="search-box" placeholder="ค้นหาชื่อลูกค้า, CIF, เลขที่สัญญา, สาขา...">
+          </div>
+          <div class="tablewrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ลำดับ</th>
+                  <th>ศูนย์</th>
+                  <th>สาขา</th>
+                  <th>ชื่อลูกค้า</th>
+                  <th>CIF</th>
+                  <th>เลขที่สัญญา</th>
+                  <th>ต้นเงินตั้งฐาน</th>
+                  <th>กฟก</th>
+                  <th>เสียชีวิต</th>
+                  <th>5ปี 90วัน</th>
+                  <th>ดำเนินการ</th>
+                  <th>เสร็จภายใน</th>
+                  <th>สาเหตุที่ไม่ได้</th>
+                  <th>จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ป๊อปอัปแก้ไขข้อมูล -->
+  <dialog id="editor">
+    <form id="editForm">
+      <h3>แก้ไขผลดำเนินการ</h3>
+      <div class="fields">
+        <label>ศูนย์
+          <input name="center" readonly>
+        </label>
+        <label>สาขา
+          <input name="branch" readonly>
+        </label>
+        <label>ดำเนินการ (AV)
+          <input name="AV" placeholder="เช่น ได้ / ไม่ได้">
+        </label>
+        <label>เสร็จภายใน (AW)
+          <input type="date" name="AW">
+        </label>
+        <label class="full">สาเหตุที่ไม่ได้ (AX)
+          <textarea name="AX" placeholder="ระบุสาเหตุกรณีดำเนินการไม่ได้..."></textarea>
+        </label>
+      </div>
+      <p id="dateError" class="muted"></p>
+      <div class="dialogactions">
+        <button id="cancel" type="button" class="soft">ยกเลิก</button>
+        <button type="submit" class="primary">บันทึก</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // กำหนด URL Web App API จาก Google Apps Script
+      const API = 'https://script.google.com/macros/s/AKfycbyri0wiBU_GWQX6brZfsoRR9EQ71JTNrF2TMxewOC6qyDhdMRn2gFdhToG9jUEkoucP/exec';
+
+      const $ = id => document.getElementById(id);
+      const txt = x => String(x ?? '').trim();
+      const norm = x => txt(x).replace(/\s+/g, ' ').toLocaleLowerCase('th');
+
+      let rows = [];
+      let headers = [];
+      let token = '';
+      let user = '';
+      let expires = 0;
+      let last = Date.now();
+      let busy = false;
+      let editing = null;
+      let isLocalMode = false;
+      let config = { writeEnabled: false };
+
+      const v = (r, i) => txt(r.values[i]);
+
+      function status(t, kind = '') {
+        $('status').textContent = t;
+        $('status').className = 'status ' + kind;
+      }
+
+      function dateISO(raw) {
+        const s = txt(raw);
+        if (!s) return '';
+        let y, m, d, a = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+        if (a) {
+          y = +a[1]; m = +a[2]; d = +a[3];
+        } else {
+          a = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+          if (!a) return '';
+          d = +a[1]; m = +a[2]; y = +a[3];
+        }
+        if (y >= 2400 && y <= 2700) y -= 543;
+        if (y < 1900 || y > 2200 || m < 1 || m > 12 || d < 1 || d > 31) return '';
+        const dt = new Date(Date.UTC(y, m - 1, d));
+        if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return '';
+        return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      }
+
+      function dateTH(s) {
+        const iso = dateISO(s);
+        if (!iso) return txt(s) || 'ไม่ระบุ';
+        const [y, m, d] = iso.split('-').map(Number);
+        return `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y + 543}`;
+      }
+
+      function monthTH(s) {
+        const iso = dateISO(s);
+        return iso ? `${iso.slice(5, 7)}/${Number(iso.slice(0, 4)) + 543}` : txt(s) ? 'วันที่ไม่ถูกต้อง' : 'ไม่ระบุ';
+      }
+
+      function opts(id, values) {
+        const el = $(id), old = el.value;
+        const items = [...new Map(values.map(x => [norm(x), txt(x)]).filter(([k]) => k)).values()].sort((a, b) => a.localeCompare(b, 'th'));
+        el.replaceChildren(new Option('ทั้งหมด', ''), ...items.map(x => new Option(x, x)));
+        el.value = items.includes(old) ? old : '';
+      }
+
+      function visible() {
+        const c = $('center').value;
+        const b = $('branch').value;
+        const e = norm($('employee').value);
+        const q = norm($('search').value);
+        return rows.filter(r =>
+          (!c || v(r, 46) === c) &&
+          (!b || v(r, 1) === b) &&
+          (!e || norm(v(r, 50)) === e) &&
+          (!q || r.values.some(x => norm(x).includes(q)))
+        );
+      }
+
+      function outcome(s) {
+        s = txt(s).toLowerCase();
+        if (/ไม่ได้|ไม่สำเร็จ|ไม่สามารถ/.test(s)) return 'ไม่ได้';
+        if (/ดำเนินการได้|สำเร็จ|^ได้$/.test(s)) return 'ได้';
+        return s || 'ไม่ระบุ';
+      }
+
+      function chart(id, data) {
+        const root = $(id);
+        root.replaceChildren();
+        if (!data.length) {
+          const empty = document.createElement('p');
+          empty.className = 'muted';
+          empty.textContent = 'ไม่มีข้อมูล';
+          root.append(empty);
+          return;
+        }
+        const m = new Map();
+        data.forEach(x => m.set(x || 'ไม่ระบุ', (m.get(x || 'ไม่ระบุ') || 0) + 1));
+        for (const [name, n] of [...m].sort((a, b) => b[1] - a[1]).slice(0, 9)) {
+          const row = document.createElement('div');
+          row.className = 'bar';
+          row.dataset.kind = name;
+          const label = document.createElement('span');
+          label.textContent = name;
+          label.title = name;
+          const track = document.createElement('div');
+          track.className = 'track';
+          const fill = document.createElement('div');
+          fill.className = 'fill';
+          fill.style.width = (100 * n / data.length) + '%';
+          track.append(fill);
+          const measure = document.createElement('span');
+          measure.className = 'measure';
+          measure.textContent = (100 * n / data.length).toFixed(1) + '%';
+          const count = document.createElement('small');
+          count.textContent = n + ' รายการ';
+          measure.append(count);
+          row.append(label, track, measure);
+          root.append(row);
+        }
+      }
+
+      function render() {
+        opts('center', rows.map(r => v(r, 46)));
+        const c = $('center').value;
+        opts('branch', rows.filter(r => !c || v(r, 46) === c).map(r => v(r, 1)));
+        const b = $('branch').value;
+        opts('employee', rows.filter(r => (!c || v(r, 46) === c) && (!b || v(r, 1) === b)).map(r => v(r, 50)));
+
+        const a = visible();
+        const yes = a.filter(r => outcome(v(r, 47)) === 'ได้').length;
+        const no = a.filter(r => outcome(v(r, 47)) === 'ไม่ได้').length;
+        const total = a.length;
+
+        $('total').textContent = total.toLocaleString('th-TH');
+        $('yes').textContent = yes.toLocaleString('th-TH');
+        $('no').textContent = no.toLocaleString('th-TH');
+        $('rate').textContent = (total ? 100 * yes / total : 0).toFixed(1) + '%';
+        $('donut').style.background = `conic-gradient(#10b981 0% ${total ? 100 * yes / total : 0}%, #f43f5e ${total ? 100 * yes / total : 0}% ${total ? 100 * (yes + no) / total : 0}%, #dfe9e3 ${total ? 100 * (yes + no) / total : 0}% 100%)`;
+
+        chart('avChart', a.map(r => outcome(v(r, 47))));
+        chart('awChart', a.map(r => monthTH(v(r, 48))));
+        chart('axChart', a.map(r => v(r, 49)));
+        chart('ayChart', a.map(r => v(r, 50)));
+
+        const tbody = $('rows');
+        tbody.replaceChildren();
+        if (!a.length) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 14;
+          td.style.textAlign = 'center';
+          td.style.padding = '32px';
+          td.className = 'muted';
+          td.textContent = rows.length ? 'ไม่พบรายการที่ตรงกับเงื่อนไขการค้นหา' : 'ยังไม่มีข้อมูล — กรุณารีเฟรชจากระบบออนไลน์ หรือนำเข้าไฟล์ Excel / CSV สำหรับใช้งานบน Local Desktop';
+          tr.append(td);
+          tbody.append(tr);
+        } else {
+          a.slice(0, 500).forEach((r, i) => {
+            const tr = document.createElement('tr');
+            for (const x of [i + 1, ...[46, 1, 5, 6, 7, 16, 29, 30, 19, 47].map(j => v(r, j)), dateTH(v(r, 48)), v(r, 49)]) {
+              const td = document.createElement('td');
+              td.textContent = x;
+              tr.append(td);
+            }
+            const td = document.createElement('td');
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'soft';
+            btn.textContent = 'แก้ไข';
+            btn.onclick = () => edit(r);
+            td.append(btn);
+            tr.append(td);
+            tbody.append(tr);
+          });
+        }
+
+        $('printmeta').textContent = 'ศูนย์ ' + ($('center').value || 'ทั้งหมด') + ' | สาขา ' + ($('branch').value || 'ทั้งหมด') + ' | ' + new Date().toLocaleString('th-TH');
+      }
+
+      // ระบบสื่อสารผ่าน iframe POST (ข้ามข้อจำกัด CORS สำหรับ Apps Script)
+      function requestPost(action, params) {
+        return new Promise((resolve, reject) => {
+          if (location.protocol !== 'https:') {
+            return reject(Error('การเชื่อมต่อ API ออนไลน์ต้องเปิดผ่าน HTTPS (เช่น GitHub Pages) หรือเลือกปุ่ม "โหมด Local Desktop"'));
+          }
+          const id = 'req' + Date.now() + Math.random().toString(36).slice(2);
+          const frame = document.createElement('iframe');
+          frame.name = id;
+          frame.hidden = true;
+          const form = document.createElement('form');
+          form.method = 'POST';
+          form.action = API;
+          form.target = id;
+          form.hidden = true;
+          for (const [k, x] of Object.entries({ action, origin: location.origin, requestId: id, ...params })) {
+            const input = document.createElement('input');
+            input.name = k;
+            input.value = String(x);
+            form.append(input);
+          }
+          let done = false, timer;
+          function finish(err, data) {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            window.removeEventListener('message', receive);
+            frame.remove();
+            form.remove();
+            err ? reject(err) : resolve(data);
+          }
+          function receive(ev) {
+            if (ev.source !== frame.contentWindow || ev.data?.type !== 'CHRONIC_DASHBOARD_RESPONSE' || ev.data.requestId !== id) return;
+            if (!/^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|google\.com)$/.test(ev.origin)) return;
+            finish(ev.data.payload?.ok ? null : Error(ev.data.payload?.error || 'API error'), ev.data.payload);
+          }
+          window.addEventListener('message', receive);
+          timer = setTimeout(() => finish(Error('หมดเวลารอ API (กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต)')), 30000);
+          document.body.append(frame, form);
+          form.submit();
+        });
+      }
+
+      // ระบบอ่านข้อมูลแบบ JSONP
+      function jsonp() {
+        return new Promise((resolve, reject) => {
+          const cb = 'cb' + Date.now() + Math.floor(Math.random() * 100000);
+          const script = document.createElement('script');
+          let done = false;
+          const timer = setTimeout(() => finish(Error('หมดเวลารออ่านข้อมูล')), 20000);
+          function finish(err, data) {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            delete window[cb];
+            script.remove();
+            err ? reject(err) : resolve(data);
+          }
+          window[cb] = d => finish(null, d);
+          script.onerror = () => finish(Error('เรียก Apps Script ไม่สำเร็จ'));
+          script.src = API + '?action=read&callback=' + cb + '&token=' + encodeURIComponent(token) + '&t=' + Date.now();
+          document.head.append(script);
+        });
+      }
+
+      function lock(message) {
+        token = '';
+        user = '';
+        expires = 0;
+        isLocalMode = false;
+        rows = [];
+        headers = [];
+        render();
+        $('app').hidden = true;
+        $('gate').hidden = false;
+        $('userId').value = '';
+        $('loginError').textContent = message || '';
+      }
+
+      async function refresh() {
+        if (isLocalMode) {
+          status('โหมด Local Desktop · ข้อมูลปัจจุบัน ' + rows.length + ' รายการ (สามารถนำเข้าไฟล์ Excel / CSV เพิ่มเติมได้จากเมนูด้านซ้าย)');
+          render();
+          return;
+        }
+        if (!token || busy) return;
+        busy = true;
+        status('กำลังโหลดข้อมูล...', 'loading');
+        try {
+          const d = await jsonp();
+          if (!d?.ok) throw Error(d?.error || 'API error');
+          if (!Array.isArray(d.main?.rows) || !Array.isArray(d.main?.headers) || d.main.headers.length < 51) {
+            throw Error('API Contract ไม่ตรง หรือคอลัมน์ไม่ครบ 51 คอลัมน์');
+          }
+          rows = d.main.rows;
+          headers = d.main.headers;
+          config = d.config || config;
+          render();
+          status('เชื่อมต่อสำเร็จ ' + rows.length + ' รายการ · ' + (config.writeEnabled ? 'อนุญาตแก้ไข' : 'อ่านอย่างเดียว'));
+        } catch (err) {
+          status('เชื่อมต่อไม่สำเร็จ: ' + err.message, 'error');
+          if (/AUTH_|SESSION_/.test(err.message)) lock('Session ไม่ถูกต้อง กรุณาเข้าสู่ระบบใหม่');
+        } finally {
+          busy = false;
+        }
+      }
+
+      function edit(r) {
+        editing = r;
+        const f = $('editForm');
+        f.elements.center.value = v(r, 46);
+        f.elements.branch.value = v(r, 1);
+        f.elements.AV.value = v(r, 47);
+        f.elements.AW.value = dateISO(v(r, 48));
+        f.elements.AW.required = Boolean(v(r, 48) && !dateISO(v(r, 48)));
+        f.elements.AX.value = v(r, 49);
+        $('dateError').textContent = f.elements.AW.required ? 'วันที่เดิมไม่รองรับ กรุณาเลือกใหม่' : '';
+        $('editor').showModal();
+      }
+
+      $('cancel').onclick = () => $('editor').close();
+
+      $('editForm').onsubmit = async e => {
+        e.preventDefault();
+        if (!editing) return;
+        const f = e.target;
+        const changes = { AV: f.elements.AV.value, AW: f.elements.AW.value, AX: f.elements.AX.value };
+        const btn = f.querySelector('[type=submit]');
+        btn.disabled = true;
+        try {
+          if (isLocalMode) {
+            editing.values[47] = changes.AV;
+            editing.values[48] = changes.AW;
+            editing.values[49] = changes.AX;
+            $('editor').close();
+            render();
+            status('อัปเดตรายการในโหมด Local สำเร็จ (สามารถกด "ส่งออก CSV" เพื่อบันทึกข้อมูล)');
+            return;
+          }
+          if (!config.writeEnabled) throw Error('Backend ยังปิดการเขียน');
+          await requestPost('update', {
+            token,
+            rowNumber: editing.rowNumber,
+            changes: JSON.stringify(changes),
+            identity: JSON.stringify({ cif: v(editing, 6), contract: v(editing, 7) })
+          });
+          $('editor').close();
+          await refresh();
+        } catch (err) {
+          status('บันทึกไม่สำเร็จ: ' + err.message, 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      };
+
+      // เข้าสู่ระบบออนไลน์ด้วยรหัสพนักงาน
+      $('loginForm').onsubmit = async e => {
+        e.preventDefault();
+        const empId = $('userId').value.trim();
+        if (!empId) return;
+
+        const btn = e.target.querySelector('button[type="submit"]');
+        btn.disabled = true;
+        $('loginError').textContent = 'กำลังตรวจสอบรหัสพนักงาน...';
+        try {
+          // ส่งรหัสพนักงานเพื่อยืนยันสิทธิ์
+          const d = await requestPost('login', { userId: empId });
+          isLocalMode = false;
+          token = d.token;
+          user = d.userId;
+          expires = d.expiresAt;
+          last = Date.now();
+          $('who').textContent = 'พนักงาน: ' + user;
+          $('gate').hidden = true;
+          $('app').hidden = false;
+          await refresh();
+        } catch (err) {
+          $('loginError').textContent = err.message || 'รหัสพนักงานไม่ถูกต้อง';
+        } finally {
+          btn.disabled = false;
+        }
+      };
+
+      // เข้าสู่โหมด Local Desktop ด้วยรหัสพนักงาน
+      $('localModeBtn').onclick = () => {
+        const empId = $('userId').value.trim() || 'Local Staff';
+        isLocalMode = true;
+        token = 'LOCAL_SESSION';
+        user = empId;
+        expires = Date.now() + 8 * 3600 * 1000;
+        last = Date.now();
+        config = { writeEnabled: true };
+        if (!headers.length) {
+          headers = Array.from({ length: 51 }, (_, i) => 'Col_' + (i + 1));
+          headers[1] = 'สาขา';
+          headers[5] = 'ชื่อลูกค้า';
+          headers[6] = 'CIF';
+          headers[7] = 'เลขที่สัญญา';
+          headers[16] = 'ต้นเงินตั้งฐาน';
+          headers[19] = '5ปี 90วัน';
+          headers[29] = 'กฟก';
+          headers[30] = 'เสียชีวิต';
+          headers[46] = 'ศูนย์';
+          headers[47] = 'ดำเนินการ';
+          headers[48] = 'เสร็จภายใน';
+          headers[49] = 'สาเหตุที่ไม่ได้';
+          headers[50] = 'พนักงาน';
+        }
+        $('who').textContent = 'พนักงาน: ' + user + ' (Local)';
+        $('loginError').textContent = '';
+        $('gate').hidden = true;
+        $('app').hidden = false;
+        render();
+        status('เข้าสู่โหมด Local Desktop สำเร็จ (พนักงาน: ' + user + ') · กดปุ่ม "📂 นำเข้าไฟล์ Excel / CSV (Local)" เพื่อโหลดไฟล์ข้อมูล');
+      };
+
+      // ฟังก์ชันแปลงไฟล์ CSV
+      function parseCSV(text) {
+        const result = [];
+        let row = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          if (inQuotes) {
+            if (ch === '"') {
+              if (text[i + 1] === '"') {
+                cur += '"';
+                i++;
+              } else {
+                inQuotes = false;
+              }
+            } else {
+              cur += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ',') {
+              row.push(cur);
+              cur = '';
+            } else if (ch === '\r' || ch === '\n') {
+              if (ch === '\r' && text[i + 1] === '\n') i++;
+              row.push(cur);
+              result.push(row);
+              row = [];
+              cur = '';
+            } else {
+              cur += ch;
+            }
+          }
+        }
+        if (cur.length > 0 || row.length > 0) {
+          row.push(cur);
+          result.push(row);
+        }
+        return result.filter(r => r.some(cell => txt(cell) !== ''));
+      }
+
+      // นำเข้าไฟล์ Excel / CSV
+      $('importCsvBtn').onclick = () => $('csvFileInput').click();
+
+      $('csvFileInput').onchange = e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const isExcel = /\.(xlsx|xls)$/i.test(file.name);
+        const reader = new FileReader();
+
+        reader.onload = ev => {
+          try {
+            let parsed = [];
+            if (isExcel) {
+              if (typeof XLSX === 'undefined') {
+                throw Error('ไม่พบโมดูล XLSX กรุณาเชื่อมต่ออินเทอร์เน็ตหรือใช้ไฟล์ CSV');
+              }
+              const data = new Uint8Array(ev.target.result);
+              const workbook = XLSX.read(data, { type: 'array' });
+              const sheetName = workbook.SheetNames[0];
+              const worksheet = workbook.Sheets[sheetName];
+              parsed = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+            } else {
+              const rawText = String(ev.target?.result || '').replace(/^\uFEFF/, '');
+              parsed = parseCSV(rawText);
+            }
+            if (parsed.length < 2) throw Error('ไม่พบแถวข้อมูลในไฟล์');
+            const hdr = parsed[0].map(x => txt(x));
+            while (hdr.length < 51) hdr.push('Col_' + (hdr.length + 1));
+            headers = hdr;
+            rows = parsed.slice(1).map((vals, idx) => {
+              const padded = vals.map(x => txt(x));
+              while (padded.length < 51) padded.push('');
+              return { rowNumber: idx + 2, values: padded };
+            });
+            render();
+            status('นำเข้าไฟล์ "' + file.name + '" สำเร็จ ' + rows.length + ' รายการ');
+          } catch (err) {
+            status('นำเข้าไฟล์ไม่สำเร็จ: ' + err.message, 'error');
+          } finally {
+            $('csvFileInput').value = '';
+          }
+        };
+
+        if (isExcel) {
+          reader.readAsArrayBuffer(file);
+        } else {
+          reader.readAsText(file, 'utf-8');
+        }
+      };
+
+      // ออกจากระบบ
+      $('logout').onclick = async () => {
+        const old = token;
+        const wasLocal = isLocalMode;
+        lock('ออกจากระบบแล้ว');
+        if (!wasLocal && old) {
+          try { await requestPost('logout', { token: old }); } catch {}
+        }
+      };
+
+      // ตรวจสอบอายุ Session
+      ['pointerdown', 'keydown'].forEach(k => document.addEventListener(k, () => last = Date.now()));
+      setInterval(() => {
+        if (token && (Date.now() >= expires || Date.now() - last > 30 * 60000)) {
+          lock('Session หมดอายุ กรุณาเข้าสู่ระบบใหม่');
+        }
+      }, 15000);
+
+      $('refresh').onclick = refresh;
+      $('reset').onclick = () => {
+        for (const id of ['center', 'branch', 'employee', 'search']) $(id).value = '';
+        render();
+      };
+      for (const id of ['center', 'branch', 'employee']) {
+        $(id).onchange = () => {
+          if (id === 'center') $('branch').value = '';
+          render();
+        };
+      }
+      $('search').oninput = render;
+      $('report').onclick = () => {
+        render();
+        window.print();
+      };
+
+      function csvCell(x) {
+        const s = String(x ?? '');
+        return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      }
+
+      // ส่งออกไฟล์ CSV
+      $('export').onclick = () => {
+        const out = [headers.map(csvCell).join(','), ...visible().map(r => r.values.map(csvCell).join(','))].join('\r\n');
+        const blob = new Blob(['\uFEFF' + out], { type: 'text/csv;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'chronic_stage3_export_' + new Date().toISOString().slice(0, 10) + '.csv';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      };
+
+      render();
+    })();
+  </script>
+</body>
+</html>
