@@ -1204,68 +1204,48 @@
         $('printmeta').textContent = 'ศูนย์ ' + ($('center').value || 'ทั้งหมด') + ' | สาขา ' + ($('branch').value || 'ทั้งหมด') + ' | ' + new Date().toLocaleString('th-TH');
       }
 
-      // ระบบสื่อสารผ่าน iframe POST (ข้ามข้อจำกัด CORS สำหรับ Apps Script)
-      function requestPost(action, params) {
+      /**
+       * ระบบสื่อสาร API ผ่าน JSONP (Direct Script Execution)
+       * ป้องกันปัญหาการหมดเวลารอ (Timeout), เลี่ยงข้อจำกัด CORS, และหมดปัญหา Third-Party Cookie ใน iframe
+       */
+      function apiCall(action, params = {}) {
         return new Promise((resolve, reject) => {
-          if (location.protocol !== 'https:') {
-            return reject(Error('การเชื่อมต่อ API ออนไลน์ต้องเปิดผ่าน HTTPS (เช่น GitHub Pages) หรือเลือกปุ่ม "โหมด Local Desktop"'));
-          }
-          const id = 'req' + Date.now() + Math.random().toString(36).slice(2);
-          const frame = document.createElement('iframe');
-          frame.name = id;
-          frame.hidden = true;
-          const form = document.createElement('form');
-          form.method = 'POST';
-          form.action = API;
-          form.target = id;
-          form.hidden = true;
-          for (const [k, x] of Object.entries({ action, origin: location.origin, requestId: id, ...params })) {
-            const input = document.createElement('input');
-            input.name = k;
-            input.value = String(x);
-            form.append(input);
-          }
-          let done = false, timer;
-          function finish(err, data) {
-            if (done) return;
-            done = true;
-            clearTimeout(timer);
-            window.removeEventListener('message', receive);
-            frame.remove();
-            form.remove();
-            err ? reject(err) : resolve(data);
-          }
-          function receive(ev) {
-            if (ev.source !== frame.contentWindow || ev.data?.type !== 'CHRONIC_DASHBOARD_RESPONSE' || ev.data.requestId !== id) return;
-            if (!/^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|google\.com)$/.test(ev.origin)) return;
-            finish(ev.data.payload?.ok ? null : Error(ev.data.payload?.error || 'API error'), ev.data.payload);
-          }
-          window.addEventListener('message', receive);
-          timer = setTimeout(() => finish(Error('หมดเวลารอ API (กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต)')), 30000);
-          document.body.append(frame, form);
-          form.submit();
-        });
-      }
-
-      // ระบบอ่านข้อมูลแบบ JSONP
-      function jsonp() {
-        return new Promise((resolve, reject) => {
-          const cb = 'cb' + Date.now() + Math.floor(Math.random() * 100000);
+          const cb = 'cb_' + Date.now() + '_' + Math.floor(Math.random() * 1000000);
           const script = document.createElement('script');
           let done = false;
-          const timer = setTimeout(() => finish(Error('หมดเวลารออ่านข้อมูล')), 20000);
+
+          const query = new URLSearchParams({
+            action,
+            callback: cb,
+            t: Date.now(),
+            ...params
+          });
+
+          const timer = setTimeout(() => {
+            finish(new Error('หมดเวลารอ API (กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต หรือการตั้งค่า Deploy เป็น Anyone)'));
+          }, 25000);
+
           function finish(err, data) {
             if (done) return;
             done = true;
             clearTimeout(timer);
-            delete window[cb];
-            script.remove();
+            try { delete window[cb]; } catch (_) { window[cb] = undefined; }
+            if (script.parentNode) script.parentNode.removeChild(script);
             err ? reject(err) : resolve(data);
           }
-          window[cb] = d => finish(null, d);
-          script.onerror = () => finish(Error('เรียก Apps Script ไม่สำเร็จ'));
-          script.src = API + '?action=read&callback=' + cb + '&token=' + encodeURIComponent(token) + '&t=' + Date.now();
-          document.head.append(script);
+
+          window[cb] = d => {
+            if (!d) return finish(new Error('ไม่ได้รับการตอบกลับจากเซิร์ฟเวอร์'));
+            if (!d.ok) return finish(new Error(d.error || 'เกิดข้อผิดพลาดในการประมวลผลคำขอ'));
+            finish(null, d);
+          };
+
+          script.onerror = () => {
+            finish(new Error('ไม่สามารถเชื่อมต่อไปยัง Apps Script API ได้ (กรุณาตรวจสอบว่าเลือก Who has access เป็น Anyone ใน Deploy แล้ว)'));
+          };
+
+          script.src = API + '?' + query.toString();
+          document.head.appendChild(script);
         });
       }
 
@@ -1293,10 +1273,9 @@
         busy = true;
         status('กำลังโหลดข้อมูล...', 'loading');
         try {
-          const d = await jsonp();
-          if (!d?.ok) throw Error(d?.error || 'API error');
+          const d = await apiCall('read', { token });
           if (!Array.isArray(d.main?.rows) || !Array.isArray(d.main?.headers) || d.main.headers.length < 51) {
-            throw Error('API Contract ไม่ตรง หรือคอลัมน์ไม่ครบ 51 คอลัมน์');
+            throw Error('โครงสร้างข้อมูลไม่ถูกต้อง หรือคอลัมน์ไม่ครบ 51 คอลัมน์');
           }
           rows = d.main.rows;
           headers = d.main.headers;
@@ -1344,7 +1323,7 @@
             return;
           }
           if (!config.writeEnabled) throw Error('Backend ยังปิดการเขียน');
-          await requestPost('update', {
+          await apiCall('update', {
             token,
             rowNumber: editing.rowNumber,
             changes: JSON.stringify(changes),
@@ -1359,7 +1338,7 @@
         }
       };
 
-      // เข้าสู่ระบบออนไลน์ด้วยรหัสพนักงาน
+      // เข้าสู่ระบบออนไลน์ด้วยรหัสพนักงาน (เชื่อมต่อผ่าน JSONP ตรง ไม่ติด Timeout)
       $('loginForm').onsubmit = async e => {
         e.preventDefault();
         const empId = $('userId').value.trim();
@@ -1369,8 +1348,7 @@
         btn.disabled = true;
         $('loginError').textContent = 'กำลังตรวจสอบรหัสพนักงาน...';
         try {
-          // ส่งรหัสพนักงานเพื่อยืนยันสิทธิ์
-          const d = await requestPost('login', { userId: empId });
+          const d = await apiCall('login', { userId: empId });
           isLocalMode = false;
           token = d.token;
           user = d.userId;
@@ -1519,7 +1497,7 @@
         const wasLocal = isLocalMode;
         lock('ออกจากระบบแล้ว');
         if (!wasLocal && old) {
-          try { await requestPost('logout', { token: old }); } catch {}
+          try { await apiCall('logout', { token: old }); } catch (_) {}
         }
       };
 
